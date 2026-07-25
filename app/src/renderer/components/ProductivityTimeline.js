@@ -73,20 +73,12 @@ function buildHeatmapHtml(history, days) {
 
   // Month labels: one slot per week column, showing the month name only
   // in the first week that belongs to that month (matches GitHub's layout).
-  // A minimum 2-week gap between labels stops short months (or a month
-  // whose first week falls right next to the previous one) from
-  // rendering two labels on top of each other.
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let lastMonth = null;
-  let lastLabelIndex = -3;
   const monthRow = weeks
-    .map((week, i) => {
+    .map((week) => {
       const month = new Date(`${week[0].date}T00:00:00`).getMonth();
-      let label = '';
-      if (month !== lastMonth && i - lastLabelIndex >= 3) {
-        label = monthNames[month];
-        lastLabelIndex = i;
-      }
+      const label = month !== lastMonth ? monthNames[month] : '';
       lastMonth = month;
       return `<div class="heatmap-month-label">${label}</div>`;
     })
