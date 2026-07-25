@@ -46,7 +46,7 @@ function buildHeatmapHtml(history, days) {
   const cells = [];
   const cursor = new Date(start);
   while (cursor <= today) {
-    const dateStr = cursor.toISOString().slice(0, 10);
+    const dateStr = toLocalDateString(cursor);
     cells.push({ date: dateStr, entry: scoreByDate[dateStr] });
     cursor.setDate(cursor.getDate() + 1);
   }
@@ -115,4 +115,15 @@ function heatmapClassFor(entry) {
   if (entry.score < 60) return 'heatmap-band-2';
   if (entry.score < 80) return 'heatmap-band-3';
   return 'heatmap-band-4';
+}
+
+// Builds a 'YYYY-MM-DD' string from a Date's LOCAL year/month/day —
+// deliberately not using toISOString(), which converts to UTC and
+// would shift the date backward for any positive UTC offset timezone
+// (e.g. IST), causing today's cell to never match today's session data.
+function toLocalDateString(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
