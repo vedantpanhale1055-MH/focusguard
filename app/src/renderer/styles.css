@@ -53,6 +53,8 @@ body::after {
   padding: 24px;
   position: relative;
   z-index: 1;
+  overflow-x: hidden;
+  min-width: 0;
 }
 
 #app::before {
@@ -78,6 +80,7 @@ body::after {
   max-width: 480px;
   max-height: 90vh;
   overflow-y: auto;
+  min-width: 0;
 }
 
 h1 {
@@ -315,11 +318,60 @@ button.secondary {
 }
 
 /* Productivity Timeline heatmap */
+.heatmap-body {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.heatmap-day-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.heatmap-corner {
+  height: 18px;
+}
+
+.heatmap-day-label {
+  width: 24px;
+  height: 12px;
+  line-height: 12px;
+  font-size: 10px;
+  color: #8892a0;
+}
+
+.heatmap-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 8px;
+}
+
+.heatmap-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.heatmap-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.heatmap-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+.heatmap-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
 .heatmap-months {
   display: flex;
   gap: 3px;
-  margin-left: 28px;
   margin-bottom: 4px;
+  height: 14px;
 }
 
 .heatmap-month-label {
@@ -331,31 +383,9 @@ button.secondary {
   overflow: visible;
 }
 
-.heatmap-body {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-}
-
-.heatmap-day-labels {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex-shrink: 0;
-}
-
-.heatmap-day-label {
-  width: 24px;
-  height: 12px;
-  line-height: 12px;
-  font-size: 10px;
-  color: #8892a0;
-}
-
 .heatmap-grid {
   display: flex;
   gap: 3px;
-  padding-bottom: 16px;
 }
 
 .heatmap-week {

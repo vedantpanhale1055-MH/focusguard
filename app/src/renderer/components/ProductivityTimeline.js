@@ -100,10 +100,15 @@ function buildHeatmapHtml(history, days) {
     .join('');
 
   return `
-    <div class="heatmap-months">${monthRow}</div>
     <div class="heatmap-body">
-      <div class="heatmap-day-labels">${dayLabelCol}</div>
-      <div class="heatmap-grid">${weekCols}</div>
+      <div class="heatmap-day-labels">
+        <div class="heatmap-corner"></div>
+        ${dayLabelCol}
+      </div>
+      <div class="heatmap-scroll">
+        <div class="heatmap-months">${monthRow}</div>
+        <div class="heatmap-grid">${weekCols}</div>
+      </div>
     </div>
     <div class="heatmap-legend">
       <span>Less</span>
