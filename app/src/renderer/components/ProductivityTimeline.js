@@ -1,12 +1,12 @@
 // Renders the Productivity Timeline (focus-score heatmap) into #app.
 // Calls onBack() when the user clicks "Back".
 async function renderProductivityTimeline(container, onBack) {
-  const DAYS = 90;
+  const DAYS = 365;
 
   container.innerHTML = `
-    <div class="card" style="max-width: 640px;">
+    <div class="card" style="max-width: 820px;">
       <h1>Productivity Timeline</h1>
-      <p class="subtitle">Daily focus score over the last ${DAYS} days</p>
+      <p class="subtitle">Daily focus score over the last year</p>
       <div id="heatmap-wrap">
         <p style="color:#8892a0; font-size:13px;">Loading...</p>
       </div>
@@ -73,12 +73,20 @@ function buildHeatmapHtml(history, days) {
 
   // Month labels: one slot per week column, showing the month name only
   // in the first week that belongs to that month (matches GitHub's layout).
+  // A minimum 2-week gap between labels stops short months (or a month
+  // whose first week falls right next to the previous one) from
+  // rendering two labels on top of each other.
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let lastMonth = null;
+  let lastLabelIndex = -3;
   const monthRow = weeks
-    .map((week) => {
+    .map((week, i) => {
       const month = new Date(`${week[0].date}T00:00:00`).getMonth();
-      const label = month !== lastMonth ? monthNames[month] : '';
+      let label = '';
+      if (month !== lastMonth && i - lastLabelIndex >= 3) {
+        label = monthNames[month];
+        lastLabelIndex = i;
+      }
       lastMonth = month;
       return `<div class="heatmap-month-label">${label}</div>`;
     })
