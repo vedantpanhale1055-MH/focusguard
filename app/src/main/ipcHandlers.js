@@ -3,10 +3,9 @@ const BACKEND_URL = 'https://backend-five-eta-84.vercel.app';
 
 let currentSession = null; // { goal, mode, sessionId }
 
-// FIX: accept optional hooks so main.js can be told when a session
-// starts/ends — this is what main.js uses to decide whether the close
-// (X) button should be intercepted and routed into the Reflective
-// Exit flow, instead of just closing the window immediately.
+// Accepts optional hooks so main.js can be told when a session
+// starts/ends — used to decide whether the close (X) button should be
+// intercepted and routed into the Reflective Exit flow.
 function registerIpcHandlers(ipcMain, getMainWindow, hooks = {}) {
   const { onSessionStart, onSessionEnd } = hooks;
 
@@ -55,6 +54,40 @@ function registerIpcHandlers(ipcMain, getMainWindow, hooks = {}) {
     }
 
     return { ended: true, session: endedSession, focusScore };
+  });
+
+  // Renderer's boot check calls this to see if a session is already
+  // active in the backend (e.g. left over from a crash, a force-close,
+  // or a forgotten test run) before deciding whether to show the Start
+  // form or a Resume/End screen.
+  ipcMain.handle('session:status', async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/session/current`);
+      return await res.json(); // { session: {...} | null }
+    } catch (err) {
+      console.error('session:status fetch failed:', err.message);
+      return { session: null };
+    }
+  });
+
+  // Called when the user chooses "Resume Monitoring" on the Resume/End
+  // screen for a session that was already active on boot. Syncs this
+  // module's currentSession and (re)starts window watching, and tells
+  // main.js a session is active so the close button gets intercepted
+  // correctly even though session:start was never called this run.
+  ipcMain.handle('session:notifyActive', async (event, session) => {
+    currentSession = {
+      goal: session.goal,
+      mode: session.mode,
+      sessionId: session.sessionId || null,
+    };
+    if (onSessionStart) onSessionStart();
+
+    startWatching(async ({ appName, title }) => {
+      await evaluateWindow(appName, title, getMainWindow);
+    });
+
+    return { ok: true };
   });
 
   // Reflective Exit Check — ask a question before ending early
