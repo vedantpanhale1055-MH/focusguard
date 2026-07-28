@@ -29,9 +29,19 @@ router.post('/end', async (req, res) => {
 });
 
 // GET /session/current
-router.get('/current', (req, res) => {
-  const session = getCurrentSession();
-  res.json({ session });
+// FIX: getCurrentSession is now async (it may need to fall back to a
+// Supabase lookup on a cold instance), so this route must await it.
+// The old version called it synchronously, which — on the async
+// version — would have returned a pending Promise instead of the
+// session object, breaking classification entirely on cold starts.
+router.get('/current', async (req, res) => {
+  try {
+    const session = await getCurrentSession();
+    res.json({ session });
+  } catch (err) {
+    console.error('session/current route error:', err.message);
+    res.json({ session: null }); // fail open at the route level
+  }
 });
 
 // GET /session/history?limit=20

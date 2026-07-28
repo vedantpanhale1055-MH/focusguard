@@ -3,10 +3,17 @@ const BACKEND_URL = 'https://backend-five-eta-84.vercel.app';
 
 let currentSession = null; // { goal, mode, sessionId }
 
-function registerIpcHandlers(ipcMain, getMainWindow) {
+// FIX: accept optional hooks so main.js can be told when a session
+// starts/ends — this is what main.js uses to decide whether the close
+// (X) button should be intercepted and routed into the Reflective
+// Exit flow, instead of just closing the window immediately.
+function registerIpcHandlers(ipcMain, getMainWindow, hooks = {}) {
+  const { onSessionStart, onSessionEnd } = hooks;
+
   // Renderer asks to start a session
   ipcMain.handle('session:start', async (event, { goal, mode }) => {
     currentSession = { goal, mode, sessionId: null };
+    if (onSessionStart) onSessionStart();
 
     try {
       const res = await fetch(`${BACKEND_URL}/session/start`, {
@@ -34,6 +41,7 @@ function registerIpcHandlers(ipcMain, getMainWindow) {
     stopWatching();
     const endedSession = currentSession;
     currentSession = null;
+    if (onSessionEnd) onSessionEnd();
 
     let focusScore = null;
     try {

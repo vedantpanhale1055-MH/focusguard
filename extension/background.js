@@ -78,7 +78,13 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
 // MV3 service workers get suspended when idle, which silently kills
 // setInterval. chrome.alarms survives suspension and wakes the worker
 // back up, so we use it for periodic re-checks instead.
-chrome.alarms.create('focusguard-recheck', { periodInMinutes: 0.5 });
+//
+// FIX: periodInMinutes was 0.5 (30 sec). Chrome enforces a 1-minute
+// MINIMUM for alarms in packaged/production extensions — anything
+// below that either gets silently clamped to 1 minute or fires
+// unreliably depending on Chrome version. Set to the real minimum so
+// behavior is consistent and documented, instead of quietly degrading.
+chrome.alarms.create('focusguard-recheck', { periodInMinutes: 1 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name !== 'focusguard-recheck') return;

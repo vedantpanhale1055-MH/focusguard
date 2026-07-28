@@ -35,6 +35,34 @@ async function createSession({ goal, mode }) {
 }
 
 /**
+ * NEW: Recovers the currently-active session directly from Supabase.
+ * This is the fix for Vercel cold starts wiping the in-memory
+ * currentSession variable in sessionStore.js — an "active" session is
+ * defined as the most recent row where ended_at is still null.
+ *
+ * Returns the raw Supabase row (id, goal, mode, started_at, ended_at)
+ * or null if there's no active session / Supabase isn't configured.
+ */
+async function getActiveSessionFromDb() {
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from('sessions')
+    .select('id, goal, mode, started_at, ended_at')
+    .is('ended_at', null)
+    .order('started_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Supabase getActiveSessionFromDb error:', error.message);
+    return null;
+  }
+
+  return data; // null if no active session found
+}
+
+/**
  * Ends a session: computes a focus score from every decision logged
  * against it, then writes ended_at + focus_score back onto the row.
  * Returns the computed focus score (0-100), or null if it couldn't
@@ -172,6 +200,7 @@ async function getDailyFocusHistory(days = 90) {
 module.exports = {
   supabase,
   createSession,
+  getActiveSessionFromDb,
   endSessionRecord,
   logDecision,
   getSessionHistory,
