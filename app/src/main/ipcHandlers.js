@@ -176,7 +176,10 @@ async function evaluateWindow(appName, title, getMainWindow) {
       }),
     });
 
-    const result = await res.json();
+    let result = await res.json();
+    if (!res.ok || typeof result.allow !== 'boolean') {
+      result = { allow: true, reason: 'Classification error — allowed by default' };
+    }
     const win = getMainWindow();
     if (win) {
       win.webContents.send('classification:result', {

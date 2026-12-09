@@ -25,7 +25,11 @@ async function classifyTab(goal, tabTitle) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ goal, windowTitle: tabTitle }),
     });
-    return await res.json();
+    const data = await res.json();
+    if (!res.ok || typeof data.allow !== 'boolean') {
+      return { allow: true, reason: 'Classification error — allowed by default' };
+    }
+    return data;
   } catch (err) {
     console.error('FocusGuard: classify request failed', err);
     return { allow: true, reason: 'Classification unreachable — allowed by default' };

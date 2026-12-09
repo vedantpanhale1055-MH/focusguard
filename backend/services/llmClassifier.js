@@ -2,6 +2,11 @@ const Groq = require('groq-sdk');
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
+// Groq retired llama-3.1-8b-instant on 2026-08-16; gpt-oss-20b is the recommended replacement.
+const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+// gpt-oss is a reasoning model: keep reasoning minimal so tokens go to the JSON answer.
+const REASONING = { reasoning_effort: 'low' };
+
 /**
  * Classifies whether the current window/tab is related to the user's stated goal.
  * @param {string} goal - the user's stated focus goal
@@ -10,7 +15,8 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
  */
 async function classify(goal, windowTitle) {
   const completion = await groq.chat.completions.create({
-    model: 'llama-3.1-8b-instant',
+    model: MODEL,
+    ...REASONING,
     messages: [
       {
         role: 'system',
@@ -32,14 +38,16 @@ Respond ONLY with valid JSON, no markdown, no extra text:
       },
     ],
     temperature: 0.2,
-    max_tokens: 60,
+    max_tokens: 400,
   });
 
-  const raw = completion.choices[0].message.content.trim();
+  const raw = (completion.choices[0].message.content || '').trim();
   const cleaned = raw.replace(/```json|```/g, '').trim();
 
   try {
-    return JSON.parse(cleaned);
+    const parsed = JSON.parse(cleaned);
+    if (typeof parsed.allow !== 'boolean') throw new Error('bad shape');
+    return parsed;
   } catch (err) {
     console.error('Failed to parse Groq response:', raw);
     return { allow: true, reason: 'Classification error — allowed by default' };
@@ -54,7 +62,8 @@ async function generateExitQuestion(goal, mode, activityLog) {
     .join(", ") || "no specific content logged";
 
   const completion = await groq.chat.completions.create({
-    model: "llama-3.1-8b-instant",
+    model: MODEL,
+    ...REASONING,
     messages: [
       {
         role: "system",
@@ -67,16 +76,17 @@ Respond ONLY with JSON: {"question": "..."}`
       }
     ],
     temperature: 0.4,
-    max_tokens: 80,
+    max_tokens: 400,
   });
 
-  const raw = completion.choices[0].message.content.trim();
+  const raw = (completion.choices[0].message.content || '').trim();
   return JSON.parse(raw.replace(/```json|```/g, ""));
 }
 
 async function gradeExitAnswer(question, answer, goal) {
   const completion = await groq.chat.completions.create({
-    model: "llama-3.1-8b-instant",
+    model: MODEL,
+    ...REASONING,
     messages: [
       {
         role: "system",
@@ -89,10 +99,10 @@ Respond ONLY with JSON: {"passed": true|false, "feedback": "short encouraging on
       }
     ],
     temperature: 0.2,
-    max_tokens: 60,
+    max_tokens: 400,
   });
 
-  const raw = completion.choices[0].message.content.trim();
+  const raw = (completion.choices[0].message.content || '').trim();
   return JSON.parse(raw.replace(/```json|```/g, ""));
 }
 
@@ -102,7 +112,8 @@ async function generateSessionAnalysis(goal, mode, activityLog, focusScore) {
     .join('\n') || 'No activity was logged this session.';
 
   const completion = await groq.chat.completions.create({
-    model: "llama-3.1-8b-instant",
+    model: MODEL,
+    ...REASONING,
     messages: [
       {
         role: "system",
@@ -115,10 +126,10 @@ Respond ONLY with JSON: {"summary": "..."}`
       }
     ],
     temperature: 0.5,
-    max_tokens: 150,
+    max_tokens: 600,
   });
 
-  const raw = completion.choices[0].message.content.trim();
+  const raw = (completion.choices[0].message.content || '').trim();
   return JSON.parse(raw.replace(/```json|```/g, ""));
 }
 

@@ -28,7 +28,8 @@ router.post('/', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('Classify route error:', err.message);
-    res.status(500).json({ error: 'Classification failed' });
+    // Fail open — an AI error must never block the user
+    res.json({ allow: true, reason: 'Classification error — allowed by default' });
   }
 });
 
