@@ -82,7 +82,7 @@ Enforcement differs by *where* the activity happens:
 | Desktop app | Electron |
 | Browser extension | Chrome Manifest V3 |
 | Window monitoring | `active-win` |
-| AI classification, reflection & session analysis | Groq (Llama 3.1 8B Instant) |
+| AI classification, reflection & session analysis | Groq (GPT-OSS 20B) |
 | Backend | Node.js + Express, deployed on Vercel |
 | Database | Supabase (Postgres) — sessions and decisions fully persisted, with server-computed focus scores, full session history, and daily-aggregated data for the productivity timeline |
 | Packaging | electron-builder (NSIS installer) |
